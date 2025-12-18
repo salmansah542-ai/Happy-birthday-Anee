@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Surprise for Anee ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background-color: #1a1a1a;
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: background-color 1s ease;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* STAGE ANIMATIONS */
+        .stage { display: none; width: 100%; animation: fadeIn 0.8s ease forwards; }
+        .stage.active { display: flex; flex-direction: column; align-items: center; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* TEXT */
+        h1 { font-size: 1.8rem; margin-bottom: 10px; line-height: 1.3; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        p { color: #ddd; font-size: 1rem; margin-bottom: 30px; }
+
+        /* GLOBAL BUTTON STYLE */
+        .btn {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            border: none;
+            padding: 12px 35px;
+            color: white;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+            margin-top: 20px;
+            transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.95); }
+
+        /* ================= GRAPHICS (CSS DRAWINGS) ================= */
+
+        /* 1. CSS GIFT BOX */
+        .gift-box {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            background: #ff3366;
+            margin-bottom: 20px;
+            cursor: pointer;
+            animation: bounce 2s infinite;
+        }
+        .gift-box::before { /* Ribbon Vertical */
+            content: ''; position: absolute; width: 20px; height: 100%; background: #ffd700; left: 40px;
+        }
+        .gift-box::after { /* Ribbon Horizontal */
+            content: ''; position: absolute; width: 100%; height: 20px; background: #ffd700; top: 40px;
+        }
+        .gift-lid {
+            position: absolute; width: 110px; height: 25px; background: #ff1a53; top: -25px; left: -5px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .gift-lid::before {
+            content: ''; position: absolute; width: 20px; height: 100%; background: #ffd700; left: 45px;
+        }
+
+        /* 2. CSS BULB */
+        .bulb-container { cursor: pointer; margin-bottom: 20px; position: relative; }
+        .bulb-glass {
+            width: 80px; height: 80px; background: #555; border-radius: 50%;
+            position: relative; transition: 0.5s; z-index: 2;
+        }
+        .bulb-base {
+            width: 40px; height: 30px; background: #222; margin: -10px auto 0;
+            border-bottom-left-radius: 10px; border-bottom-right-radius: 10px;
+            position: relative; z-index: 1;
+            background: linear-gradient(to right, #333, #111, #333);
+        }
+        /* Glow Effect Class */
+        .bulb-glass.on {
+            background: #ffeb3b;
+            box-shadow: 0 0 50px #ffeb3b, 0 0 100px #ffeb3b inset;
+        }
+
+        /* 3. CSS CAKE */
+        .cake-container { position: relative; cursor: pointer; margin-bottom: 30px; margin-top: 20px; }
+        .cake-base {
+            width: 120px; height: 50px; background: #6d4c41; border-radius: 10px 10px 5px 5px;
+            position: relative;
+        }
+        .cake-top {
+            width: 120px; height: 30px; background: #ff8a80; border-radius: 10px 10px 0 0;
+            position: absolute; top: 0;
+        }
+        .cake-layer-2 {
+            width: 90px; height: 40px; background: #ffccbc;
+            position: absolute; bottom: 50px; left: 15px; border-radius: 10px 10px 0 0;
+        }
+        /* Candle */
+        .candle {
+            width: 10px; height: 30px; background: white;
+            position: absolute; bottom: 90px; left: 55px;
+            background: repeating-linear-gradient(45deg, #fff, #fff 5px, #2196f3 5px, #2196f3 10px);
+        }
+        .flame {
+            width: 15px; height: 25px; background: orange; border-radius: 50% 50% 20% 20%;
+            position: absolute; top: -25px; left: -2.5px;
+            animation: flicker 0.5s infinite alternate;
+            box-shadow: 0 0 10px orange;
+        }
+        @keyframes flicker { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.1); opacity: 0.8; } }
+
+        /* 4. SVG TEDDY (Expression Change) */
+        .teddy-svg {
+            width: 150px; height: 150px; margin-bottom: 10px;
+            transition: transform 0.2s;
+        }
+        /* Happy Mouth (Hidden by default) */
+        .mouth-happy { display: none; }
+        /* Sad Mouth (Default) */
+        .mouth-sad { display: none; } /* Controlled via JS */
+        
+        /* Default Neutral Mouth */
+        .mouth-neutral { display: block; }
+
+        /* 5. BUTTON GROUP (Stage 5) */
+        .btn-group {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .yes-btn { background: #00b09b; z-index: 10; position: absolute; left: 50%; transform: translateX(-50%); }
+        .no-btn { background: #ff416c; position: fixed; z-index: 100; transition: left 0.1s, top 0.1s; }
+
+        /* FINAL MESSAGE */
+        .final-msg p { font-size: 1.4rem; font-weight: bold; color: #fff; margin: 5px 0; }
+        .sub-msg { font-size: 1rem !important; color: #ffcccc !important; font-weight: normal; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="stage1" class="stage active">
+            <h1>Surprise for Anee ❤️</h1>
+            <p>I have something for you!</p>
+            
+            <div class="gift-box" onclick="nextStage(1)">
+                <div class="gift-lid"></div>
+            </div>
+            
+            <p style="font-size: 0.9rem; opacity: 0.7;">(Tap the Gift Box)</p>
+        </div>
+
+        <div id="stage2" class="stage">
+            <h1>It's Dark Here 🌑</h1>
+            <p>Turn on the lights?</p>
+            
+            <div class="bulb-container" onclick="lightUp()">
+                <div class="bulb-glass" id="bulbGlass"></div>
+                <div class="bulb-base"></div>
+            </div>
+        </div>
+
+        <div id="stage3" class="stage">
+            <h1 style="color: #ff8a80;">Happy Birthday! 🎂</h1>
+            <p>Make a wish & blow the candle!</p>
+            
+            <div class="cake-container" onclick="blowCandle()">
+                <div class="cake-base"><div class="cake-top"></div></div>
+                <div class="cake-layer-2"></div>
+                <div class="candle" id="candle">
+                    <div class="flame" id="flame"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="stage4" class="stage">
+            
+            <svg class="teddy-svg" viewBox="0 0 200 200" id="teddyIcon">
+                <circle cx="40" cy="50" r="30" fill="#D2691E" />
+                <circle cx="160" cy="50" r="30" fill="#D2691E" />
+                <circle cx="40" cy="50" r="15" fill="#DEB887" />
+                <circle cx="160" cy="50" r="15" fill="#DEB887" />
+                <circle cx="100" cy="100" r="70" fill="#D2691E" />
+                <circle cx="100" cy="110" r="45" fill="#DEB887" />
+                <circle cx="75" cy="85" r="8" fill="#000" />
+                <circle cx="125" cy="85" r="8" fill="#000" />
+                <ellipse cx="100" cy="100" rx="12" ry="8" fill="#3E2723" />
+                <path id="mouth-neutral" d="M 90 120 Q 100 125 110 120" stroke="#3E2723" stroke-width="3" fill="none" />
+                <path id="mouth-sad" d="M 80 130 Q 100 110 120 130" stroke="#3E2723" stroke-width="3" fill="none" style="display:none;"/>
+                <path id="mouth-happy" d="M 80 120 Q 100 140 120 120" stroke="#3E2723" stroke-width="3" fill="none" style="display:none;"/>
+            </svg>
+
+            <h1 id="final-text">Do you love me?</h1>
+            
+            <div class="btn-group" id="btnArea">
+                <button class="btn yes-btn" onclick="acceptLove()">YES</button>
+                <button class="btn no-btn" id="noBtn">NO</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- STAGE NAVIGATION ---
+        function nextStage(num) {
+            document.getElementById(`stage${num}`).classList.remove('active');
+            document.getElementById(`stage${num+1}`).classList.add('active');
+            
+            if(num === 3) {
+                // Initialize Stage 4 Button Position
+                const noBtn = document.getElementById('noBtn');
+                noBtn.style.position = 'absolute';
+                noBtn.style.left = '75%'; 
+                noBtn.style.top = '0';
+            }
+        }
+
+        // --- STAGE 2: LIGHTS ---
+        function lightUp() {
+            const glass = document.getElementById('bulbGlass');
+            if(glass.classList.contains('on')) return;
+
+            glass.classList.add('on'); // CSS Glow
+            document.body.style.backgroundColor = "#fff0f5"; // Pinkish White
+            document.body.style.color = "#333";
+            
+            confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
+            
+            setTimeout(() => { nextStage(2); }, 1500);
+        }
+
+        // --- STAGE 3: CAKE ---
+        function blowCandle() {
+            const flame = document.getElementById('flame');
+            if(flame.style.display === "none") return;
+
+            // Blow out effect
+            flame.style.display = "none";
+            document.getElementById('candle').style.opacity = "0.5";
+
+            // Smoke
+            confetti({ particleCount: 15, spread: 20, colors: ['#999'], origin: { y: 0.5 }, gravity: 0.5 });
+
+            setTimeout(() => { nextStage(3); }, 1500);
+        }
+
+        // --- STAGE 4: TEDDY & BUTTONS ---
+        const noBtn = document.getElementById('noBtn');
+        const teddyIcon = document.getElementById('teddyIcon');
+        
+        // Mouth Elements
+        const mNeutral = document.getElementById('mouth-neutral');
+        const mSad = document.getElementById('mouth-sad');
+        const mHappy = document.getElementById('mouth-happy');
+
+        function setTeddyEmotion(emotion) {
+            mNeutral.style.display = 'none';
+            mSad.style.display = 'none';
+            mHappy.style.display = 'none';
+
+            if(emotion === 'sad') mSad.style.display = 'block';
+            else if(emotion === 'happy') mHappy.style.display = 'block';
+            else mNeutral.style.display = 'block';
+        }
+
+        function moveNoButton() {
+            // Screen Boundaries
+            const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+            
+            const x = Math.max(10, Math.floor(Math.random() * maxX));
+            const y = Math.max(10, Math.floor(Math.random() * maxY));
+
+            noBtn.style.position = "fixed";
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+
+            // Emotion Change
+            setTeddyEmotion('sad');
+            document.getElementById('final-text').innerText = "Please say Yes! 🥺";
+        }
+
+        // Events
+        noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveNoButton(); }, {passive: false});
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('click', (e) => { e.preventDefault(); moveNoButton(); });
+
+        // --- FINAL ACCEPT ---
+        function acceptLove() {
+            setTeddyEmotion('happy');
+            
+            // Teddy Dance Animation
+            teddyIcon.style.animation = "bounce 0.5s infinite alternate";
+            
+            document.getElementById('final-text').innerText = "I Love You Too! ❤️";
+            
+            const btnArea = document.getElementById('btnArea');
+            btnArea.innerHTML = `
+                <div class="final-msg">
+                    <p>Ab call kar lo Madam ji 🤙</p>
+                    <p class="sub-msg">(Sorry late wish ke liye 🥺)</p>
+                </div>
+            `;
+
+            // Big Celebration
+            var end = Date.now() + 5000;
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff0000', '#ff69b4'] });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff0000', '#ff69b4'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+    </script>
+</body>
+</html>
